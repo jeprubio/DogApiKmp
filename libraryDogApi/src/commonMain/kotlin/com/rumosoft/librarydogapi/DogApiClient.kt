@@ -59,7 +59,10 @@ public interface DogApiClient {
      * @throws DogApiError if the request fails
      */
     @Throws(DogApiError::class, CancellationException::class)
-    public suspend fun subBreedImages(breed: String, subBreed: String): List<String>
+    public suspend fun subBreedImages(
+        breed: String,
+        subBreed: String,
+    ): List<String>
 
     /**
      * Fetches all sub-breeds for a specific breed.

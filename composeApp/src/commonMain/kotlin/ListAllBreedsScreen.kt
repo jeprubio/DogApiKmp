@@ -29,9 +29,9 @@ import org.jetbrains.compose.resources.painterResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListAllBreedsScreen(
+    modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
     dogApi: DogApiClient = createDogApiWithLogging(),
-    modifier: Modifier = Modifier
 ) {
     var text by remember { mutableStateOf("Loading") }
     LaunchedEffect(true) {
@@ -57,7 +57,7 @@ fun ListAllBreedsScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_arrow_back),
-                            contentDescription = "Back"
+                            contentDescription = "Back",
                         )
                     }
                 },

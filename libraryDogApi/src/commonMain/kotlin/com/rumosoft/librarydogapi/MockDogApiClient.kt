@@ -35,22 +35,24 @@ public class MockDogApiClient(
     override suspend fun randomImage(): String = stub("randomImage()", randomImage)
 
     @Throws(DogApiError::class, CancellationException::class)
-    override suspend fun randomImage(breed: String): String =
-        stub("randomImage(breed)", randomImageForBreed ?: randomImage)
+    override suspend fun randomImage(breed: String): String = stub("randomImage(breed)", randomImageForBreed ?: randomImage)
 
     @Throws(DogApiError::class, CancellationException::class)
-    override suspend fun breedImages(breed: String): List<String> =
-        stub("breedImages()", breedImages)
+    override suspend fun breedImages(breed: String): List<String> = stub("breedImages()", breedImages)
 
     @Throws(DogApiError::class, CancellationException::class)
-    override suspend fun subBreedImages(breed: String, subBreed: String): List<String> =
-        stub("subBreedImages()", subBreedImages)
+    override suspend fun subBreedImages(
+        breed: String,
+        subBreed: String,
+    ): List<String> = stub("subBreedImages()", subBreedImages)
 
     @Throws(DogApiError::class, CancellationException::class)
-    override suspend fun listSubBreeds(breed: String): List<String> =
-        stub("listSubBreeds()", listSubBreeds)
+    override suspend fun listSubBreeds(breed: String): List<String> = stub("listSubBreeds()", listSubBreeds)
 
-    private fun <T> stub(name: String, value: T?): T {
+    private fun <T> stub(
+        name: String,
+        value: T?,
+    ): T {
         error?.let { throw it }
         return value ?: throw DogApiError.UnknownError("Mock not configured for $name")
     }

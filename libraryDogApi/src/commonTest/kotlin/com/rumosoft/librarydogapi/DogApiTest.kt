@@ -24,9 +24,9 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlin.test.Test
 
 class DogApiTest {
 
@@ -118,7 +118,7 @@ class DogApiTest {
     @Test
     fun `an error status in the body throws RemoteApiError`() = runTest {
         val api = DogApi(
-            httpClient(MockEngine { respondJson("""{"message":"Breed not found","status":"error"}""") })
+            httpClient(MockEngine { respondJson("""{"message":"Breed not found","status":"error"}""") }),
         )
 
         val error = shouldThrow<DogApiError.RemoteApiError> { api.breeds() }
@@ -234,7 +234,7 @@ class DogApiTest {
                 } else {
                     respondJson("""{"message":{"breed":["sub"]},"status":"success"}""")
                 }
-            }
+            },
         ) {
             expectSuccess = true
             install(ContentNegotiation) { json(DogJson) }
@@ -255,7 +255,7 @@ class DogApiTest {
             MockEngine { request ->
                 requestedUrl = request.url.toString()
                 respondJson("""{"message":[],"status":"success"}""")
-            }
+            },
         )
 
         DogApi(client, baseUrl = "https://example.com/api").subBreedImages("Hound", "Afghan")
@@ -279,7 +279,7 @@ class DogApiTest {
             MockEngine { request ->
                 requestedUrl = request.url.toString()
                 respondJson("""{"message":{},"status":"success"}""")
-            }
+            },
         )
 
         DogApi(client, baseUrl = "https://example.com/api/").breeds()
@@ -289,18 +289,16 @@ class DogApiTest {
 
     private fun test(block: suspend ApiTestScope.() -> Unit) = runTest { ApiTestScope().block() }
 
-    private fun notFoundClient(): HttpClient =
-        httpClient(MockEngine { respond("", HttpStatusCode.NotFound, jsonHeaders) })
+    private fun notFoundClient(): HttpClient = httpClient(MockEngine { respond("", HttpStatusCode.NotFound, jsonHeaders) })
 
     /** Accepts the request then never responds, so cancellation is the only way out. */
-    private fun neverRespondingClient(requestStarted: CompletableDeferred<Unit>): HttpClient =
-        httpClient(
-            MockEngine {
-                requestStarted.complete(Unit)
-                CompletableDeferred<Unit>().await() // never completes
-                respondJson("""{"message":{},"status":"success"}""")
-            }
-        )
+    private fun neverRespondingClient(requestStarted: CompletableDeferred<Unit>): HttpClient = httpClient(
+        MockEngine {
+            requestStarted.complete(Unit)
+            CompletableDeferred<Unit>().await() // never completes
+            respondJson("""{"message":{},"status":"success"}""")
+        },
+    )
 
     private class ApiTestScope {
         val dogApiMock = DogApiMock()
@@ -320,13 +318,20 @@ class DogApiTest {
 
 private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
 
-private fun MockRequestHandleScope.respondJson(content: String) =
-    respond(content, HttpStatusCode.OK, jsonHeaders)
+private fun MockRequestHandleScope.respondJson(content: String) = respond(content, HttpStatusCode.OK, jsonHeaders)
 
 private class CapturingLogger : DogApiLogger {
     val debugMessages = mutableListOf<String>()
     val errorMessages = mutableListOf<String>()
 
-    override fun d(msg: String) { debugMessages += msg }
-    override fun e(msg: String, throwable: Throwable?) { errorMessages += msg }
+    override fun d(msg: String) {
+        debugMessages += msg
+    }
+
+    override fun e(
+        msg: String,
+        throwable: Throwable?,
+    ) {
+        errorMessages += msg
+    }
 }

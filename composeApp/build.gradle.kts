@@ -10,24 +10,24 @@ kotlin {
     jvmToolchain(17)
 
     android {
-        compileSdk { version = release(libs.versions.android.compileSdk.get().toInt())}
-        minSdk { version = release(libs.versions.android.minSdk.get().toInt())}
+        compileSdk { version = release(libs.versions.android.compileSdk.get().toInt()) }
+        minSdk { version = release(libs.versions.android.minSdk.get().toInt()) }
         namespace = "com.telefonica.dogapi.composeapp"
         experimentalProperties["android.experimental.kmp.enableAndroidResources"] = true
     }
-    
+
     listOf(
         iosArm64(),
-        iosSimulatorArm64()
+        iosSimulatorArm64(),
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
             isStatic = true
         }
     }
-    
+
     sourceSets {
-        
+
         androidMain.dependencies {
             implementation(libs.androidx.compose.ui.tooling.preview)
             implementation(libs.androidx.activity.compose)

@@ -16,7 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -32,13 +32,14 @@ fun FilterWithResult(
     breed: String,
     text: String,
     modifier: Modifier = Modifier,
-    onBreedChange: (String) -> Unit = {}
+    onBreedChange: (String) -> Unit = {},
 ) {
     val bottomSpace = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).asPaddingValues()
     Box(modifier = modifier.fillMaxWidth()) {
-        var columnHeightPx by remember { mutableStateOf(0) }
-        LazyColumn(modifier = Modifier.fillMaxSize()
-            .padding(horizontal = 16.dp)
+        var columnHeightPx by remember { mutableIntStateOf(0) }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize()
+                .padding(horizontal = 16.dp),
         ) {
             item {
                 val columnHeightDp = with(LocalDensity.current) { columnHeightPx.toDp() }
@@ -49,24 +50,26 @@ fun FilterWithResult(
                 Spacer(modifier = Modifier.height(bottomSpace.calculateBottomPadding()))
             }
         }
-        Column(modifier = Modifier.fillMaxWidth()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.background.copy(alpha = 0.98f),
-                        MaterialTheme.colorScheme.background.copy(alpha = 0.95f),
-                        MaterialTheme.colorScheme.background.copy(alpha = 0.90f),
-                        Color.Transparent,
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.background,
+                            MaterialTheme.colorScheme.background,
+                            MaterialTheme.colorScheme.background.copy(alpha = 0.98f),
+                            MaterialTheme.colorScheme.background.copy(alpha = 0.95f),
+                            MaterialTheme.colorScheme.background.copy(alpha = 0.90f),
+                            Color.Transparent,
+                        ),
+                        startY = 0f,
+                        endY = columnHeightPx.toFloat() + 16,
                     ),
-                    startY = 0f,
-                    endY = columnHeightPx.toFloat() + 16,
                 )
-            )
-            .onGloballyPositioned { coordinates ->
-                columnHeightPx = coordinates.size.height
-            }, horizontalAlignment = Alignment.CenterHorizontally
+                .onGloballyPositioned { coordinates ->
+                    columnHeightPx = coordinates.size.height
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(modifier = Modifier.height(8.dp))
             BreedInput(breed, onValueChange = onBreedChange)

@@ -8,11 +8,11 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 
 @Composable
-fun App() {
+fun App(modifier: Modifier = Modifier) {
     MaterialTheme {
         Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+            modifier = modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
         ) {
             val backStack = rememberNavBackStack(appRouteConfig, MainRoute)
             NavDisplay(
@@ -34,7 +34,7 @@ fun App() {
                     entry<ListSubBreedsRoute> {
                         ListSubBreedsScreen(onBack = { backStack.removeLastOrNull() })
                     }
-                }
+                },
             )
         }
     }

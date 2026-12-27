@@ -31,7 +31,7 @@ class BreedInputTest {
                 breed.value,
                 onValueChange = {
                     breedFlow.value = it
-                }
+                },
             )
         }
 

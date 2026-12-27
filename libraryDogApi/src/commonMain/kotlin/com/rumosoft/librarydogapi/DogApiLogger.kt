@@ -25,7 +25,10 @@ public interface DogApiLogger {
     public fun d(msg: String)
 
     /** Log an error-level message, optionally with the causing [throwable]. */
-    public fun e(msg: String, throwable: Throwable? = null)
+    public fun e(
+        msg: String,
+        throwable: Throwable? = null,
+    )
 }
 
 /**
@@ -34,6 +37,9 @@ public interface DogApiLogger {
  */
 public object NoOpDogApiLogger : DogApiLogger {
     override fun d(msg: String): Unit = Unit
-    override fun e(msg: String, throwable: Throwable?): Unit = Unit
-}
 
+    override fun e(
+        msg: String,
+        throwable: Throwable?,
+    ): Unit = Unit
+}

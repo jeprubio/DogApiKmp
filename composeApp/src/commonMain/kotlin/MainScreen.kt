@@ -16,8 +16,8 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
+    modifier: Modifier = Modifier,
     onNavigate: (AppRoute) -> Unit = {},
-    modifier: Modifier = Modifier
 ) {
     Scaffold(
         topBar = {
@@ -25,44 +25,44 @@ fun MainScreen(
                 title = { Text(text = "Dog Api") },
             )
         },
-        modifier = modifier
+        modifier = modifier,
     ) { paddingValues ->
         MainScreenContent(
             padding = paddingValues,
-            onNewScreenSelected = onNavigate
+            onScreenSelect = onNavigate,
         )
     }
 }
 
 @Composable
 internal fun MainScreenContent(
-    padding: PaddingValues = PaddingValues(),
     modifier: Modifier = Modifier,
-    onNewScreenSelected: (AppRoute) -> Unit = {}
+    padding: PaddingValues = PaddingValues(),
+    onScreenSelect: (AppRoute) -> Unit = {},
 ) {
     LazyColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         contentPadding = PaddingValues(horizontal = 16.dp),
-        modifier = modifier.fillMaxSize().padding(padding)
+        modifier = modifier.fillMaxSize().padding(padding),
     ) {
         item {
-            Button(onClick = { onNewScreenSelected(ListAllBreedsRoute) }) {
+            Button(onClick = { onScreenSelect(ListAllBreedsRoute) }) {
                 Text(text = "List All Breeds")
             }
         }
         item {
-            Button(onClick = { onNewScreenSelected(RandomImageRoute) }) {
+            Button(onClick = { onScreenSelect(RandomImageRoute) }) {
                 Text(text = "Random Image")
             }
         }
         item {
-            Button(onClick = { onNewScreenSelected(BreedImagesRoute) }) {
+            Button(onClick = { onScreenSelect(BreedImagesRoute) }) {
                 Text(text = "Breed Images")
             }
         }
         item {
-            Button(onClick = { onNewScreenSelected(ListSubBreedsRoute) }) {
+            Button(onClick = { onScreenSelect(ListSubBreedsRoute) }) {
                 Text(text = "List Sub Breeds")
             }
         }

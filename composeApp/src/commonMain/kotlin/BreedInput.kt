@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
@@ -16,9 +17,10 @@ internal const val DEBOUNCE_TIME = 1_000L
 fun BreedInput(
     text: String,
     onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var inputText by remember { mutableStateOf(TextFieldValue(text)) }
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
     OutlinedTextField(
         value = inputText,
         onValueChange = { inputText = it },
@@ -27,6 +29,6 @@ fun BreedInput(
     )
     LaunchedEffect(inputText) {
         delay(DEBOUNCE_TIME)
-        onValueChange(inputText.text)
+        currentOnValueChange(inputText.text)
     }
 }

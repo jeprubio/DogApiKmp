@@ -23,9 +23,9 @@ import org.jetbrains.compose.resources.painterResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RandomImageScreen(
+    modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
     dogApi: DogApiClient = createDogApiWithLogging(),
-    modifier: Modifier = Modifier
 ) {
     var breed by remember { mutableStateOf("") }
     var text by remember { mutableStateOf("Loading") }
@@ -50,7 +50,7 @@ fun RandomImageScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_arrow_back),
-                            contentDescription = "Back"
+                            contentDescription = "Back",
                         )
                     }
                 },
@@ -63,7 +63,7 @@ fun RandomImageScreen(
             breed = breed,
             text = text,
             modifier = Modifier.padding(top = padding.calculateTopPadding()),
-            onBreedChange = { breed = it }
+            onBreedChange = { breed = it },
         )
     }
 }

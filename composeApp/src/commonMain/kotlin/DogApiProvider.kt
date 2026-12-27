@@ -11,7 +11,10 @@ fun napierLogger(): DogApiLogger = object : DogApiLogger {
         Napier.d(msg, tag = "DogApi")
     }
 
-    override fun e(msg: String, throwable: Throwable?) {
+    override fun e(
+        msg: String,
+        throwable: Throwable?,
+    ) {
         Napier.e(msg, throwable, tag = "DogApi")
     }
 }
@@ -19,6 +22,4 @@ fun napierLogger(): DogApiLogger = object : DogApiLogger {
 /**
  * Creates a [DogApiClient] with Napier logging enabled.
  */
-fun createDogApiWithLogging(): DogApiClient =
-    DogApi.createDefault(logger = napierLogger())
-
+fun createDogApiWithLogging(): DogApiClient = DogApi.createDefault(logger = napierLogger())

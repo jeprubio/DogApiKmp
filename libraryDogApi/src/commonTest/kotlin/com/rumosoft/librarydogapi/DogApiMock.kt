@@ -21,7 +21,7 @@ class DogApiMock {
         respond(
             content = getResponseFor(request),
             status = if (isSuccess()) HttpStatusCode.OK else HttpStatusCode.InternalServerError,
-            headers = headersOf(HttpHeaders.ContentType, "application/json")
+            headers = headersOf(HttpHeaders.ContentType, "application/json"),
         )
     }
 
@@ -45,29 +45,32 @@ class DogApiMock {
                 RandomImageResult.serializer(),
                 RandomImageResult(
                     message = "https://images.dog.ceo/breeds/pug/n02110958_1234.jpg",
-                    status = "success"
-                )
+                    status = "success",
+                ),
             )
+
             url.endsWith("/images") -> encodeToString(
                 BreedImagesResult.serializer(),
                 BreedImagesResult(
                     message = listOf("breedImage1"),
-                    status = "success"
-                )
+                    status = "success",
+                ),
             )
+
             url.endsWith("/list") -> encodeToString(
                 SubBreedsResult.serializer(),
                 SubBreedsResult(
                     message = listOf("subBreed1"),
-                    status = "success"
-                )
+                    status = "success",
+                ),
             )
+
             else -> encodeToString(
                 BreedsResult.serializer(),
                 BreedsResult(
                     message = mapOf("breed" to listOf("subBreed")),
-                    status = "success"
-                )
+                    status = "success",
+                ),
             )
         }
     }

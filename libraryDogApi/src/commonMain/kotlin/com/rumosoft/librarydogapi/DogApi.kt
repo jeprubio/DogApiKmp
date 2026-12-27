@@ -19,13 +19,13 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.http.encodeURLPathPart
 import io.ktor.serialization.JsonConvertException
 import io.ktor.serialization.kotlinx.json.json
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Default implementation of the Dog API client.
@@ -53,7 +53,7 @@ public class DogApi internal constructor(
 
         public const val DEFAULT_CONNECT_TIMEOUT_MS: Long = 15_000L
         public const val DEFAULT_REQUEST_TIMEOUT_MS: Long = 30_000L
-        public const val DEFAULT_SOCKET_TIMEOUT_MS: Long  = 15_000L
+        public const val DEFAULT_SOCKET_TIMEOUT_MS: Long = 15_000L
 
         /**
          * Number of retries applied by the shared client to transient failures
@@ -78,18 +78,17 @@ public class DogApi internal constructor(
          * Creates an instance with its own HttpClient. Like the shared one it lives for the rest
          * of the process, so create it once rather than per call.
          */
-        public fun create(config: DogApiConfig = DogApiConfig()): DogApiClient =
-            DogApi(buildClient(config), config.baseUrl, config.logger)
+        public fun create(config: DogApiConfig = DogApiConfig()): DogApiClient = DogApi(buildClient(config), config.baseUrl, config.logger)
 
         private fun buildClient(config: DogApiConfig): HttpClient = HttpClient {
-            expectSuccess = true  // Throw exceptions for non-2xx responses
+            expectSuccess = true // Throw exceptions for non-2xx responses
             install(ContentNegotiation) {
                 json(DogJson)
             }
             install(HttpTimeout) {
                 connectTimeoutMillis = config.connectTimeoutMillis
                 requestTimeoutMillis = config.requestTimeoutMillis
-                socketTimeoutMillis  = config.socketTimeoutMillis
+                socketTimeoutMillis = config.socketTimeoutMillis
             }
             if (config.maxRetries > 0) {
                 install(HttpRequestRetry) {
@@ -129,12 +128,14 @@ public class DogApi internal constructor(
     }
 
     @Throws(DogApiError::class, CancellationException::class)
-    override suspend fun subBreedImages(breed: String, subBreed: String): List<String> =
-        forBreed(breed, subBreed) {
-            logger.d("Fetching images for sub-breed '$breed/$subBreed'")
-            val url = "$baseUrl/breed/${breed.toPathSegment()}/${subBreed.toPathSegment()}/images"
-            getAndLog<BreedImagesResult>(url).message
-        }
+    override suspend fun subBreedImages(
+        breed: String,
+        subBreed: String,
+    ): List<String> = forBreed(breed, subBreed) {
+        logger.d("Fetching images for sub-breed '$breed/$subBreed'")
+        val url = "$baseUrl/breed/${breed.toPathSegment()}/${subBreed.toPathSegment()}/images"
+        getAndLog<BreedImagesResult>(url).message
+    }
 
     @Throws(DogApiError::class, CancellationException::class)
     override suspend fun listSubBreeds(breed: String): List<String> = forBreed(breed) {
@@ -199,20 +200,19 @@ private suspend inline fun <T> runApiCall(
     breedName: String? = null,
     logger: DogApiLogger = NoOpDogApiLogger,
     block: suspend () -> T,
-): T =
-    try {
-        block()
-    } catch (cancellation: CancellationException) {
-        throw cancellation
-    } catch (throwable: Throwable) {
-        val error = throwable.toDogApiError(breedName)
-        if (error is DogApiError.InvalidBreedError) {
-            logger.d(error.message ?: "Unknown error")
-        } else {
-            logger.e(error.message ?: "Unknown error", throwable)
-        }
-        throw error
+): T = try {
+    block()
+} catch (cancellation: CancellationException) {
+    throw cancellation
+} catch (throwable: Throwable) {
+    val error = throwable.toDogApiError(breedName)
+    if (error is DogApiError.InvalidBreedError) {
+        logger.d(error.message ?: "Unknown error")
+    } else {
+        logger.e(error.message ?: "Unknown error", throwable)
     }
+    throw error
+}
 
 /**
  * Maps a [Throwable] to a typed [DogApiError].
@@ -223,19 +223,26 @@ private suspend inline fun <T> runApiCall(
 private fun Throwable.toDogApiError(breedName: String? = null): DogApiError = when (this) {
     is DogApiError ->
         this
+
     is ClientRequestException ->
-        if (breedName != null && response.status.value == DogApi.HTTP_NOT_FOUND)
+        if (breedName != null && response.status.value == DogApi.HTTP_NOT_FOUND) {
             DogApiError.InvalidBreedError(breedName, "Breed '$breedName' not found")
-        else
+        } else {
             DogApiError.HttpError(response.status.value, "Client error: $message")
+        }
+
     is ServerResponseException ->
         DogApiError.HttpError(response.status.value, "Server error: $message")
+
     is ConnectTimeoutException ->
         DogApiError.NetworkError("Connection timeout", this)
+
     is SocketTimeoutException ->
         DogApiError.NetworkError("Request timeout", this)
+
     is JsonConvertException, is SerializationException ->
         DogApiError.SerializationError("Failed to parse response", this)
+
     else ->
         DogApiError.UnknownError("Request failed: $message", this)
 }
