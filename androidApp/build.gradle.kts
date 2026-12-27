@@ -6,7 +6,9 @@ plugins {
 android {
     namespace = "com.telefonica.androidApp"
     compileSdk {
-        version = release(libs.versions.android.compileSdk.get().toInt())
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
