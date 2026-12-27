@@ -1,5 +1,5 @@
 [versions]
-agp = "9.3.1"
+agp = "9.5.2"
 libraryDogApi = "0.9"
 #Keep
 android-compileSdk = "37"
